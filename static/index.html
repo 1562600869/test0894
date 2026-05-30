@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>国际象棋道馆管理系统</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <div class="header-inner">
+            <div class="logo">♚ 国际象棋道馆</div>
+            <nav class="tabs">
+                <button class="tab active" data-tab="leaderboard">🏆 排行榜</button>
+                <button class="tab" data-tab="students">👥 学员管理</button>
+                <button class="tab" data-tab="matches">♟️ 对局记录</button>
+                <button class="tab" data-tab="tournaments">🏅 赛事管理</button>
+                <button class="tab" data-tab="history">📊 ELO历史</button>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <section id="tab-leaderboard" class="tab-content active">
+            <h2>ELO积分排行榜</h2>
+            <div class="card">
+                <table id="leaderboard-table">
+                    <thead>
+                        <tr>
+                            <th>排名</th>
+                            <th>昵称</th>
+                            <th>等级分</th>
+                            <th>年龄组</th>
+                            <th>入馆日期</th>
+                        </tr>
+                    </thead>
+                    <tbody id="leaderboard-body"></tbody>
+                </table>
+                <p id="leaderboard-empty" class="empty-msg" style="display:none">暂无学员数据</p>
+            </div>
+        </section>
+
+        <section id="tab-students" class="tab-content">
+            <div class="section-header">
+                <h2>学员管理</h2>
+                <button class="btn btn-primary" onclick="showModal('student-modal')">+ 新增学员</button>
+            </div>
+            <div class="card">
+                <table id="students-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>昵称</th>
+                            <th>等级分</th>
+                            <th>年龄组</th>
+                            <th>入馆日期</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody id="students-body"></tbody>
+                </table>
+                <p id="students-empty" class="empty-msg" style="display:none">暂无学员数据</p>
+            </div>
+        </section>
+
+        <section id="tab-matches" class="tab-content">
+            <div class="section-header">
+                <h2>对局记录</h2>
+                <button class="btn btn-primary" onclick="showModal('match-modal')">+ 记录对局</button>
+            </div>
+            <div class="card">
+                <table id="matches-table">
+                    <thead>
+                        <tr>
+                            <th>时间</th>
+                            <th>白方</th>
+                            <th>黑方</th>
+                            <th>结果</th>
+                            <th>白方ELO变化</th>
+                            <th>黑方ELO变化</th>
+                        </tr>
+                    </thead>
+                    <tbody id="matches-body"></tbody>
+                </table>
+                <p id="matches-empty" class="empty-msg" style="display:none">暂无对局记录</p>
+            </div>
+        </section>
+
+        <section id="tab-tournaments" class="tab-content">
+            <div class="section-header">
+                <h2>赛事管理</h2>
+                <button class="btn btn-primary" onclick="showModal('tournament-modal')">+ 新建赛事</button>
+            </div>
+            <div class="card">
+                <table id="tournaments-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>赛事名称</th>
+                            <th>日期</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tournaments-body"></tbody>
+                </table>
+                <p id="tournaments-empty" class="empty-msg" style="display:none">暂无赛事数据</p>
+            </div>
+            <div id="tournament-detail" class="card" style="display:none">
+                <h3 id="tournament-detail-title"></h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>学员</th>
+                            <th>成绩</th>
+                            <th>ELO变化</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tournament-results-body"></tbody>
+                </table>
+                <div class="form-row" style="margin-top:16px">
+                    <label>添加成绩：</label>
+                    <select id="tr-student"></select>
+                    <select id="tr-result">
+                        <option value="第1名">第1名</option>
+                        <option value="第2名">第2名</option>
+                        <option value="第3名">第3名</option>
+                        <option value="参赛">参赛</option>
+                    </select>
+                    <button class="btn btn-primary" id="btn-add-result">添加</button>
+                </div>
+            </div>
+        </section>
+
+        <section id="tab-history" class="tab-content">
+            <h2>ELO变化历史</h2>
+            <div class="card">
+                <div class="form-row">
+                    <label>选择学员：</label>
+                    <select id="history-student"></select>
+                    <button class="btn btn-primary" id="btn-view-history">查看</button>
+                </div>
+                <div id="history-chart-container" style="display:none">
+                    <canvas id="elo-chart" width="800" height="400"></canvas>
+                </div>
+                <table id="history-table" style="display:none">
+                    <thead>
+                        <tr>
+                            <th>时间</th>
+                            <th>原ELO</th>
+                            <th>新ELO</th>
+                            <th>变化</th>
+                            <th>原因</th>
+                        </tr>
+                    </thead>
+                    <tbody id="history-body"></tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <div class="modal-overlay" id="student-modal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3>新增学员</h3>
+                <button class="modal-close" onclick="hideModal('student-modal')">&times;</button>
+            </div>
+            <form id="student-form">
+                <div class="form-group">
+                    <label>昵称</label>
+                    <input type="text" id="s-nickname" required>
+                </div>
+                <div class="form-group">
+                    <label>年龄组</label>
+                    <select id="s-age-group" required>
+                        <option value="">请选择</option>
+                        <option value="少儿">少儿</option>
+                        <option value="青少年">青少年</option>
+                        <option value="成人">成人</option>
+                        <option value="老年">老年</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>入馆日期</label>
+                    <input type="date" id="s-join-date" required>
+                </div>
+                <button type="submit" class="btn btn-primary">提交</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="match-modal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3>记录对局</h3>
+                <button class="modal-close" onclick="hideModal('match-modal')">&times;</button>
+            </div>
+            <form id="match-form">
+                <div class="form-group">
+                    <label>白方</label>
+                    <select id="m-white" required></select>
+                </div>
+                <div class="form-group">
+                    <label>黑方</label>
+                    <select id="m-black" required></select>
+                </div>
+                <div class="form-group">
+                    <label>结果</label>
+                    <select id="m-result" required>
+                        <option value="white">白方胜</option>
+                        <option value="black">黑方胜</option>
+                        <option value="draw">平局</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-primary">提交</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="tournament-modal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3>新建赛事</h3>
+                <button class="modal-close" onclick="hideModal('tournament-modal')">&times;</button>
+            </div>
+            <form id="tournament-form">
+                <div class="form-group">
+                    <label>赛事名称</label>
+                    <input type="text" id="t-name" required>
+                </div>
+                <div class="form-group">
+                    <label>日期</label>
+                    <input type="date" id="t-date" required>
+                </div>
+                <button type="submit" class="btn btn-primary">提交</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script src="app.js"></script>
+</body>
+</html>
